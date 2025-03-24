@@ -173,6 +173,9 @@ float stroom_s2 = 0.0;
 float stroom_s3 = 0.0;
 
 // Globale variabelen voor THD scenario's
+int test_scenarios = 0;
+
+
 float thd_s1_rms = 0.0, thd_s2_rms = 0.0, thd_s3_rms = 0.0;
 int thd_s1_3h = 0, thd_s1_5h = 0, thd_s1_7h = 0, thd_s1_9h = 0,
     thd_s1_11h = 0, thd_s1_13h = 0;
@@ -376,9 +379,9 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
 
 				//    	             Ga door naar het volgende scenario
 									current_scenario++;
-									if (current_scenario > 6) {
+									if (current_scenario > test_scenarios) {
 										update_status(STATUS_TEST_VOLTOOID);
-										current_scenario = 6;
+										current_scenario = test_scenarios;
 
 									}else {
 
@@ -516,8 +519,21 @@ void parse_received_data(char* data)
            &thd_s2_rms, &thd_s2_3h, &thd_s2_5h, &thd_s2_7h, &thd_s2_9h, &thd_s2_11h, &thd_s2_13h,
            &thd_s3_rms, &thd_s3_3h, &thd_s3_5h, &thd_s3_7h, &thd_s3_9h, &thd_s3_11h, &thd_s3_13h);
 
+    if (stroom_s1 != 0) test_scenarios = 1;
+    if (stroom_s2 != 0) test_scenarios = 2;
+    if (stroom_s3 != 0) test_scenarios = 3;
+    if (thd_s1_rms != 0) test_scenarios = 4;
+    if (thd_s2_rms != 0) test_scenarios = 5;
+    if (thd_s3_rms != 0) test_scenarios = 6;
+
+    // Voer alleen testscenario's uit als er minstens één is ingesteld
+    for (int i = 1; i <= test_scenarios; i++) {
+        select_test_scenario(i);
+    }
+
+
     // Bereken alle gewenste testscenario's
-    for (int i = 1; i <= 6; i++) {
+    for (int i = 1; i <= test_scenarios; i++) {
         select_test_scenario(i);
     }
 
